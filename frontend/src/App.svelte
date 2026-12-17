@@ -7,6 +7,7 @@
 	let newAuthor = $state('');
 	let loading = $state(true);
 	let adding = $state(false);
+	let updatingTaskId = $state(null);
 	let errorMsg = $state('');
 
 	async function loadTasks() {
@@ -23,7 +24,7 @@
 
 	async function addTask(e) {
 		e.preventDefault();
-		if (!newTitle.trim()) return;
+		if (!newTitle.trim() || !newAuthor.trim()) return;
 
 		errorMsg = '';
 		adding = true;
@@ -44,6 +45,52 @@
 			errorMsg = err instanceof Error ? err.message : 'Greška pri slanju zadatka!';
 		} finally {
 			adding = false;
+		}
+	}
+
+	async function toggleTaskStatus(task) {
+		if (updatingTaskId !== null) return;
+
+		errorMsg = '';
+		updatingTaskId = task.id;
+		try {
+			const res = await fetch(API_URL, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id: task.id, done: !task.done })
+			});
+
+			if (!res.ok) throw new Error('Nije moguće promeniti status zadatka.');
+
+			const updated = await res.json();
+			tasks = tasks.map((current) => (current.id === updated.id ? updated : current));
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Greška pri promeni statusa zadatka.';
+		} finally {
+			updatingTaskId = null;
+		}
+	}
+
+	async function deleteTask(task) {
+		if (updatingTaskId !== null) return;
+
+		errorMsg = '';
+		updatingTaskId = task.id;
+		try {
+			const res = await fetch(API_URL, {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id: task.id })
+			});
+
+			if (!res.ok) throw new Error('Nije moguće obrisati zadatak.');
+
+			const deleted = await res.json();
+			tasks = tasks.filter((current) => current.id !== deleted.id);
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Greška pri brisanju zadatka.';
+		} finally {
+			updatingTaskId = null;
 		}
 	}
 

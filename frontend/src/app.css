@@ -74,9 +74,18 @@ h1 {
 
 .task-form {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 0.75fr) auto;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) auto;
 	gap: 0.65rem;
+	align-items: end;
 	margin-bottom: 1.25rem;
+}
+
+.form-field {
+	display: grid;
+	gap: 0.4rem;
+	color: #445067;
+	font-size: 0.85rem;
+	font-weight: 650;
 }
 
 .task-form input {
@@ -169,6 +178,19 @@ h1 {
 	flex: 1;
 }
 
+.task-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4rem 0.8rem;
+	align-items: center;
+	font-size: 0.85rem;
+}
+
+.task-id {
+	color: #5368d8;
+	font-weight: 700;
+}
+
 .task-title {
 	overflow-wrap: anywhere;
 	font-weight: 650;
@@ -176,7 +198,6 @@ h1 {
 
 .task-author {
 	color: #748096;
-	font-size: 0.85rem;
 }
 
 .status-label {
@@ -198,6 +219,76 @@ h1 {
 .task-item.completed .task-title {
 	color: #647086;
 	text-decoration: line-through;
+}
+
+.task-actions {
+	position: relative;
+	flex: 0 0 auto;
+}
+
+.task-actions summary {
+	display: grid;
+	width: 2rem;
+	height: 2rem;
+	place-items: center;
+	border-radius: 8px;
+	color: #647086;
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1;
+	list-style: none;
+	cursor: pointer;
+}
+
+.task-actions summary::-webkit-details-marker {
+	display: none;
+}
+
+.task-actions summary:hover,
+.task-actions[open] summary {
+	background: #edf0ff;
+	color: #394bb4;
+}
+
+.task-menu {
+	position: absolute;
+	top: calc(100% + 0.35rem);
+	right: 0;
+	z-index: 1;
+	min-width: 190px;
+	padding: 0.35rem;
+	border: 1px solid #e1e7f0;
+	border-radius: 10px;
+	background: #fff;
+	box-shadow: 0 8px 24px rgb(23 32 51 / 14%);
+}
+
+.task-menu button {
+	width: 100%;
+	padding: 0.65rem 0.75rem;
+	border: 0;
+	border-radius: 7px;
+	background: transparent;
+	color: #172033;
+	text-align: left;
+	cursor: pointer;
+}
+
+.task-menu button:hover:not(:disabled) {
+	background: #f3f6fb;
+}
+
+.task-menu button.delete-action {
+	color: #b42318;
+}
+
+.task-menu button.delete-action:hover:not(:disabled) {
+	background: #fff0ef;
+}
+
+.task-menu button:disabled {
+	cursor: wait;
+	opacity: 0.65;
 }
 
 @media (max-width: 620px) {
