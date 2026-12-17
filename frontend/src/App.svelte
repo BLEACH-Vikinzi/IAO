@@ -4,6 +4,7 @@
 
 	let tasks = $state([]);
 	let newTitle = $state('');
+	let newAuthor = $state('');
 	let loading = $state(true);
 	let errorMsg = $state('');
 
@@ -21,19 +22,20 @@
 
 	async function addTask(e) {
 		e.preventDefault();
-		if (!newTitle.trim()) return;
+		if (!newTitle.trim() || !newAuthor.trim()) return;
 
 		try {
 			const res = await fetch(API_URL, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ title: newTitle })
+				body: JSON.stringify({ title: newTitle, author: newAuthor.trim() })
 			});
 
 			if (res.ok) {
 				const created = await res.json();
 				tasks = [...tasks, created];
 				newTitle = '';
+				newAuthor = '';
 			}
 		} catch (err) {
 			errorMsg = 'Greška pri slanju zadatka!';
@@ -55,6 +57,13 @@
 			placeholder="Unesite novi zadatak..."
 			style="flex: 1; padding: 0.5rem;"
 		/>
+		<input
+			type="text"
+			bind:value={newAuthor}
+			placeholder="Autor..."
+			required
+			style="flex: 1; padding: 0.5rem;"
+		/>
 		<button type="submit" style="padding: 0.5rem 1rem; cursor: pointer;">Dodaj</button>
 	</form>
 
@@ -69,6 +78,9 @@
 			{#each tasks as task (task.id)}
 				<li style="padding: 0.75rem; border-bottom: 1px solid #ddd;">
 					{task.done ? '✅' : '⏳'} {task.title}
+					{#if task.author}
+						<span> — {task.author}</span>
+					{/if}
 				</li>
 			{/each}
 		</ul>
