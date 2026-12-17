@@ -7,6 +7,7 @@
 	let newAuthor = $state('');
 	let loading = $state(true);
 	let adding = $state(false);
+	let updatingTaskId = $state(null);
 	let errorMsg = $state('');
 
 	async function loadTasks() {
@@ -23,7 +24,7 @@
 
 	async function addTask(e) {
 		e.preventDefault();
-		if (!newTitle.trim()) return;
+		if (!newTitle.trim() || !newAuthor.trim()) return;
 
 		errorMsg = '';
 		adding = true;
@@ -47,6 +48,52 @@
 		}
 	}
 
+	async function toggleTaskStatus(task) {
+		if (updatingTaskId !== null) return;
+
+		errorMsg = '';
+		updatingTaskId = task.id;
+		try {
+			const res = await fetch(API_URL, {
+				method: 'PATCH',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id: task.id, done: !task.done })
+			});
+
+			if (!res.ok) throw new Error('Nije moguće promeniti status zadatka.');
+
+			const updated = await res.json();
+			tasks = tasks.map((current) => (current.id === updated.id ? updated : current));
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Greška pri promeni statusa zadatka.';
+		} finally {
+			updatingTaskId = null;
+		}
+	}
+
+	async function deleteTask(task) {
+		if (updatingTaskId !== null) return;
+
+		errorMsg = '';
+		updatingTaskId = task.id;
+		try {
+			const res = await fetch(API_URL, {
+				method: 'DELETE',
+				headers: { 'Content-Type': 'application/json' },
+				body: JSON.stringify({ id: task.id })
+			});
+
+			if (!res.ok) throw new Error('Nije moguće obrisati zadatak.');
+
+			const deleted = await res.json();
+			tasks = tasks.filter((current) => current.id !== deleted.id);
+		} catch (err) {
+			errorMsg = err instanceof Error ? err.message : 'Greška pri brisanju zadatka.';
+		} finally {
+			updatingTaskId = null;
+		}
+	}
+
 	$effect(() => {
 		loadTasks();
 	});
@@ -63,20 +110,15 @@
 	</header>
 
 	<form class="task-form" onsubmit={addTask}>
-		<input
-			type="text"
-			bind:value={newTitle}
-			placeholder="Unesite novi zadatak..."
-			aria-label="Naslov zadatka"
-			required
-		/>
-		<input
-			type="text"
-			bind:value={newAuthor}
-			placeholder="Autor (opciono)"
-			aria-label="Autor zadatka"
-		/>
-		<button type="submit" disabled={adding || !newTitle.trim()}>
+		<label class="form-field">
+			<span>Naslov zadatka</span>
+			<input type="text" bind:value={newTitle} placeholder="Npr. Pripremiti izveštaj" required />
+		</label>
+		<label class="form-field">
+			<span>Autor</span>
+			<input type="text" bind:value={newAuthor} placeholder="Ime i prezime autora" required />
+		</label>
+		<button type="submit" disabled={adding || !newTitle.trim() || !newAuthor.trim()}>
 			{adding ? 'Dodavanje...' : 'Dodaj zadatak'}
 		</button>
 	</form>
@@ -94,14 +136,41 @@
 			<ul class="task-list">
 				{#each tasks as task (task.id)}
 					<li class:completed={task.done} class="task-item">
-						<span class="task-status" aria-label={task.done ? 'Završeno' : 'Na čekanju'}>
-							{task.done ? '✓' : '•'}
+						<span class="task-status" aria-hidden="true">
+							{task.done ? '✓' : '○'}
 						</span>
 						<div class="task-details">
 							<span class="task-title">{task.title}</span>
-							<span class="task-author">Autor: {task.author || 'Nepoznat autor'}</span>
+							<div class="task-meta">
+								<span class="task-id">ID #{task.id}</span>
+								<span class="task-author">{task.author || 'Autor nije evidentiran'}</span>
+							</div>
 						</div>
 						<span class="status-label">{task.done ? 'Završeno' : 'U toku'}</span>
+						<details class="task-actions">
+							<summary aria-label="Opcije za zadatak {task.id}" title="Opcije zadatka">⋮</summary>
+							<div class="task-menu">
+								<button
+									type="button"
+									onclick={() => toggleTaskStatus(task)}
+									disabled={updatingTaskId !== null}
+								>
+									{updatingTaskId === task.id
+										? 'Čuvanje...'
+										: task.done
+											? 'Označi kao nezavršeno'
+											: 'Označi kao završeno'}
+								</button>
+								<button
+									class="delete-action"
+									type="button"
+									onclick={() => deleteTask(task)}
+									disabled={updatingTaskId !== null}
+								>
+									{updatingTaskId === task.id ? 'Čuvanje...' : 'Obriši zadatak'}
+								</button>
+							</div>
+						</details>
 					</li>
 				{/each}
 			</ul>
