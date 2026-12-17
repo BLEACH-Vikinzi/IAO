@@ -8,11 +8,11 @@ Cilj vežbi je da kao tim od 3 člana savladate savremeni tok razvoja softvera k
 
 ### Podaci o timu (Popuniti pre predaje rada putem Pull Request-a)
 
-* **Član 1 (Vođa tima):** Dimitrije Vasov, 15/26
-* **Član 2:**  Miloš Nešković , 9/26
-* **Član 3:** Filip Brodjanac, 13/26
-* **Frontend URL (GitHub Pages):** `https://...`
-* **Backend API URL (Render):** `https://...`
+* **Član 1 (Vođa tima):** Dimitrije Vasov, broj indeksa 15/26
+* **Član 2:** Filip Brodjanac, broj indeksa 13/26
+* **Član 3:** Milos Neskovic , broj indeksa 9/26
+* **Frontend URL (GitHub Pages):** `https://bleach-vikinzi.github.io/IAO/`
+* **Backend API URL (Render):** `https://iao-itnz.onrender.com`
 
 ---
 
