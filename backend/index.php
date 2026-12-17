@@ -15,8 +15,8 @@ $dataFile = __DIR__ . '/tasks.json';
 // Kreiranje inicijalnog fajla ako ne postoji
 if (!file_exists($dataFile)) {
     $initialTasks = [
-        ['id' => 1, 'title' => 'Kreirati GitHub organizaciju', 'done' => true],
-        ['id' => 2, 'title' => 'Podesiti Branch Protection za main', 'done' => false]
+        ['id' => 1, 'title' => 'Kreirati GitHub organizaciju', 'author' => 'Tim', 'done' => true],
+        ['id' => 2, 'title' => 'Podesiti Branch Protection za main', 'author' => 'Tim', 'done' => false]
     ];
     file_put_contents($dataFile, json_encode($initialTasks, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE));
 }
@@ -37,10 +37,23 @@ if ($method === 'POST') {
         exit;
     }
 
+    $author = isset($input['author']) && is_string($input['author'])
+        ? trim($input['author'])
+        : '';
     $tasks = json_decode(file_get_contents($dataFile), true);
+	$priority= $input['priority'] ?? 'medium';
+	if (!in_array($priority, ['low', 'medium', 'high'], true)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Neispravan prioritet.']);
+    exit;
+	}
+
     $newTask = [
         'id' => time(),
         'title' => htmlspecialchars(trim($input['title']), ENT_QUOTES, 'UTF-8'),
+        'author' => $author !== ''
+            ? htmlspecialchars($author, ENT_QUOTES, 'UTF-8')
+            : 'Nepoznat autor',
         'done' => false
     ];
 

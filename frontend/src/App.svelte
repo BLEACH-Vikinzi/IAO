@@ -4,7 +4,9 @@
 
 	let tasks = $state([]);
 	let newTitle = $state('');
+	let newAuthor = $state('');
 	let loading = $state(true);
+	let adding = $state(false);
 	let errorMsg = $state('');
 
 	async function loadTasks() {
@@ -21,22 +23,27 @@
 
 	async function addTask(e) {
 		e.preventDefault();
-		if (!newTitle.trim()) return;
+		if (!newTitle.trim() || !newAuthor.trim()) return;
 
+		errorMsg = '';
+		adding = true;
 		try {
 			const res = await fetch(API_URL, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ title: newTitle })
+				body: JSON.stringify({ title: newTitle, author: newAuthor })
 			});
 
-			if (res.ok) {
-				const created = await res.json();
-				tasks = [...tasks, created];
-				newTitle = '';
-			}
+			if (!res.ok) throw new Error('Greška pri slanju zadatka!');
+
+			const created = await res.json();
+			tasks = [...tasks, created];
+			newTitle = '';
+			newAuthor = '';
 		} catch (err) {
-			errorMsg = 'Greška pri slanju zadatka!';
+			errorMsg = err instanceof Error ? err.message : 'Greška pri slanju zadatka!';
+		} finally {
+			adding = false;
 		}
 	}
 
