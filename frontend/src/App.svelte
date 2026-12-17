@@ -6,6 +6,7 @@
 	let newTitle = $state('');
 	let newAuthor = $state('');
 	let loading = $state(true);
+	let adding = $state(false);
 	let errorMsg = $state('');
 
 	async function loadTasks() {
@@ -24,21 +25,25 @@
 		e.preventDefault();
 		if (!newTitle.trim() || !newAuthor.trim()) return;
 
+		errorMsg = '';
+		adding = true;
 		try {
 			const res = await fetch(API_URL, {
 				method: 'POST',
 				headers: { 'Content-Type': 'application/json' },
-				body: JSON.stringify({ title: newTitle, author: newAuthor.trim() })
+				body: JSON.stringify({ title: newTitle, author: newAuthor })
 			});
 
-			if (res.ok) {
-				const created = await res.json();
-				tasks = [...tasks, created];
-				newTitle = '';
-				newAuthor = '';
-			}
+			if (!res.ok) throw new Error('Greška pri slanju zadatka!');
+
+			const created = await res.json();
+			tasks = [...tasks, created];
+			newTitle = '';
+			newAuthor = '';
 		} catch (err) {
-			errorMsg = 'Greška pri slanju zadatka!';
+			errorMsg = err instanceof Error ? err.message : 'Greška pri slanju zadatka!';
+		} finally {
+			adding = false;
 		}
 	}
 
@@ -47,42 +52,59 @@
 	});
 </script>
 
-<main style="max-width: 500px; margin: 2rem auto; font-family: sans-serif;">
-	<h1>Timski Task Board (Svelte 5 + PHP)</h1>
+<main class="task-board">
+	<header class="board-header">
+		<p class="eyebrow">Svelte 5 + PHP</p>
+		<h1>Timski Task Board</h1>
+		<p class="board-summary">Organizujte timske obaveze na jednom mestu.</p>
+		<p class="task-count" aria-live="polite">
+			Ukupno zadataka: <strong>{tasks.length}</strong>
+		</p>
+	</header>
 
-	<form onsubmit={addTask} style="display: flex; gap: 0.5rem; margin-bottom: 1.5rem;">
+	<form class="task-form" onsubmit={addTask}>
 		<input
 			type="text"
 			bind:value={newTitle}
 			placeholder="Unesite novi zadatak..."
-			style="flex: 1; padding: 0.5rem;"
+			aria-label="Naslov zadatka"
+			required
 		/>
 		<input
 			type="text"
 			bind:value={newAuthor}
-			placeholder="Autor..."
-			required
-			style="flex: 1; padding: 0.5rem;"
+			placeholder="Autor (opciono)"
+			aria-label="Autor zadatka"
 		/>
-		<button type="submit" style="padding: 0.5rem 1rem; cursor: pointer;">Dodaj</button>
+		<button type="submit" disabled={adding || !newTitle.trim()}>
+			{adding ? 'Dodavanje...' : 'Dodaj zadatak'}
+		</button>
 	</form>
 
 	{#if errorMsg}
-		<p style="color: red;">{errorMsg}</p>
+		<p class="error-message" role="alert">{errorMsg}</p>
 	{/if}
 
 	{#if loading}
-		<p>Učitavanje zadataka...</p>
+		<p class="list-message">Učitavanje zadataka...</p>
 	{:else}
-		<ul style="list-style: none; padding: 0;">
-			{#each tasks as task (task.id)}
-				<li style="padding: 0.75rem; border-bottom: 1px solid #ddd;">
-					{task.done ? '✅' : '⏳'} {task.title}
-					{#if task.author}
-						<span> — {task.author}</span>
-					{/if}
-				</li>
-			{/each}
-		</ul>
+		{#if tasks.length === 0}
+			<p class="list-message">Još nema zadataka. Dodajte prvi zadatak iznad.</p>
+		{:else}
+			<ul class="task-list">
+				{#each tasks as task (task.id)}
+					<li class:completed={task.done} class="task-item">
+						<span class="task-status" aria-label={task.done ? 'Završeno' : 'Na čekanju'}>
+							{task.done ? '✓' : '•'}
+						</span>
+						<div class="task-details">
+							<span class="task-title">{task.title}</span>
+							<span class="task-author">Autor: {task.author || 'Nepoznat autor'}</span>
+						</div>
+						<span class="status-label">{task.done ? 'Završeno' : 'U toku'}</span>
+					</li>
+				{/each}
+			</ul>
+		{/if}
 	{/if}
 </main>
