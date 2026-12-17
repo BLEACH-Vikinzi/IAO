@@ -41,6 +41,13 @@ if ($method === 'POST') {
         ? trim($input['author'])
         : '';
     $tasks = json_decode(file_get_contents($dataFile), true);
+	$priority= $input['priority'] ?? 'medium';
+	if (!in_array($priority, ['low', 'medium', 'high'], true)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Neispravan prioritet.']);
+    exit;
+	}
+
     $newTask = [
         'id' => time(),
         'title' => htmlspecialchars(trim($input['title']), ENT_QUOTES, 'UTF-8'),
