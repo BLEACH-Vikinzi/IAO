@@ -143,7 +143,7 @@
 		<p class="list-message">Još nema zadataka. Dodajte prvi zadatak iznad.</p>
 	{:else}
 		<ul class="task-list">
-			{#each tasks as task (task.id)}
+			{#each tasks as task, index (task.id)}
 				<li class:completed={task.done} class="task-item">
 					<span class="task-status" aria-hidden="true">
 						{task.done ? '✓' : '○'}
@@ -151,7 +151,7 @@
 					<div class="task-details">
 						<span class="task-title">{task.title}</span>
 						<div class="task-meta">
-							<span class="task-id">ID #{task.id}</span>
+							<span class="task-id">ID #{index + 1}</span>
 							<span class="task-author">{task.author || 'Autor nije evidentiran'}</span>
 						</div>
 					</div>
