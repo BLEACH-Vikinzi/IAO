@@ -11,8 +11,8 @@ Cilj vežbi je da kao tim od 3 člana savladate savremeni tok razvoja softvera k
 * **Član 1 (Vođa tima):** Dimitrije Vasov, broj indeksa 15/26
 * **Član 2:** Filip Brodjanac, broj indeksa 13/26
 * **Član 3:** Milos Neskovic , broj indeksa 9/26
-* **Frontend URL (GitHub Pages):** `https://...`
-* **Backend API URL (Render):** `https://...`
+* **Frontend URL (GitHub Pages):** `https://bleach-vikinzi.github.io/IAO/`
+* **Backend API URL (Render):** `https://iao-itnz.onrender.com`
 
 ---
 
