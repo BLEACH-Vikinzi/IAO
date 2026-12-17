@@ -1,6 +1,6 @@
 <script>
 	// U 2. vežbi zameniti ovaj URL adresom dobijenom sa Render-a
-	const API_URL = 'http://localhost:8000';
+	const API_URL = 'https://iao-95f4.onrender.com';
 
 	let tasks = $state([]);
 	let newTitle = $state('');
