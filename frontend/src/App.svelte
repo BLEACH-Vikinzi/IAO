@@ -23,7 +23,7 @@
 
 	async function addTask(e) {
 		e.preventDefault();
-		if (!newTitle.trim() || !newAuthor.trim()) return;
+		if (!newTitle.trim()) return;
 
 		errorMsg = '';
 		adding = true;
