@@ -101,7 +101,7 @@
 
 <main class="task-board">
 	<header class="board-header">
-		<p class="eyebrow">Svelte 5 + PHP</p>
+		<p class="eyebrow">BLEACH VIKINZI</p>
 		<h1>Timski Task Board</h1>
 		<p class="board-summary">Organizujte timske obaveze na jednom mestu.</p>
 		<p class="task-count" aria-live="polite">
